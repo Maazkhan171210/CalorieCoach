@@ -257,7 +257,7 @@ export default function Dashboard() {
                       <div className="flex-1">
                         <p className="font-medium text-foreground">Food Item</p>
                         <p className="text-sm text-muted-foreground capitalize">
-                          {entry.mealType} • {format(new Date(entry.loggedAt), 'h:mm a')}
+                          {entry.mealType} • {entry.loggedAt ? format(new Date(entry.loggedAt), 'h:mm a') : 'Unknown time'}
                         </p>
                       </div>
                       <div className="text-right">

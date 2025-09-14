@@ -59,7 +59,12 @@ export default function Profile() {
   const onSubmit = async (data: ProfileFormData) => {
     try {
       setIsLoading(true);
-      await updateProfile(data);
+      // Convert numeric fields to strings for decimal fields
+      await updateProfile({
+        ...data,
+        currentWeight: data.currentWeight.toString(),
+        goalWeight: data.goalWeight.toString(),
+      });
     } catch (error) {
       console.error('Profile update failed:', error);
     } finally {
@@ -68,7 +73,7 @@ export default function Profile() {
   };
 
   const calculateBMI = () => {
-    if (!user?.currentWeight || !user?.heightFeet || user?.heightInches === undefined) {
+    if (!user?.currentWeight || !user?.heightFeet || user?.heightInches === null || user?.heightInches === undefined) {
       return "N/A";
     }
     

@@ -141,6 +141,17 @@ export class MemStorage implements IStorage {
     const user: User = { 
       ...insertUser, 
       id,
+      age: insertUser.age ?? null,
+      gender: insertUser.gender ?? null,
+      heightFeet: insertUser.heightFeet ?? null,
+      heightInches: insertUser.heightInches ?? null,
+      currentWeight: insertUser.currentWeight ?? null,
+      goalWeight: insertUser.goalWeight ?? null,
+      activityLevel: insertUser.activityLevel ?? null,
+      calorieGoal: insertUser.calorieGoal ?? null,
+      proteinGoal: insertUser.proteinGoal ?? null,
+      carbsGoal: insertUser.carbsGoal ?? null,
+      fatGoal: insertUser.fatGoal ?? null,
       createdAt: new Date()
     };
     this.users.set(id, user);

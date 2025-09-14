@@ -190,7 +190,7 @@ export default function Diary() {
                             Food Item {/* This would be populated from the food database */}
                           </p>
                           <p className="text-sm text-muted-foreground">
-                            {entry.servings} servings • {format(new Date(entry.loggedAt), 'h:mm a')}
+                            {entry.servings} servings • {entry.loggedAt ? format(new Date(entry.loggedAt), 'h:mm a') : 'Unknown time'}
                           </p>
                         </div>
                         
