@@ -1,4 +1,4 @@
-import { useState, useEffect, createContext, useContext } from "react";
+import React, { useState, useEffect, createContext, useContext } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -218,19 +218,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        isLoading: isLoading || loginMutation.isPending || registerMutation.isPending,
-        login,
-        loginWithFirebase,
-        register,
-        logout,
-        updateProfile,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
+  const contextValue = {
+    user,
+    isLoading: isLoading || loginMutation.isPending || registerMutation.isPending,
+    login,
+    loginWithFirebase,
+    register,
+    logout,
+    updateProfile,
+  };
+
+  return React.createElement(AuthContext.Provider, { value: contextValue }, children);
 }
