@@ -7,7 +7,15 @@ import { z } from "zod";
 import { insertUserSchema, insertFoodSchema, insertFoodEntrySchema, insertWaterEntrySchema, insertWeightEntrySchema, insertExerciseEntrySchema } from "@shared/schema";
 import OpenAI from "openai";
 
-const JWT_SECRET = process.env.SESSION_SECRET || "your-secret-key";
+const JWT_SECRET = process.env.SESSION_SECRET || "dev-secret-key-change-in-production";
+
+if (!process.env.SESSION_SECRET) {
+  console.warn("⚠️  WARNING: Using default SESSION_SECRET. Set SESSION_SECRET environment variable for production!");
+}
+
+if (!process.env.OPENAI_API_KEY) {
+  console.warn("⚠️  WARNING: OPENAI_API_KEY not set - AI features will be disabled");
+}
 
 // Initialize OpenAI
 const openai = new OpenAI({
@@ -456,6 +464,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("Food analysis failed:", error);
       res.status(500).json({ message: "Failed to analyze food image", error: error.message });
+    }
+  });
+
+  // Nutrition API routes (secure backend calls)
+  app.post("/api/nutrition/search", async (req, res) => {
+    try {
+      const { query } = req.body;
+      
+      if (!query) {
+        return res.status(400).json({ message: "Search query required" });
+      }
+
+      // For now, return mock data since we removed API keys from frontend
+      // In production, you would use server-side USDA/Nutritionix API calls here
+      const mockResults = [
+        {
+          name: `${query} (Mock Result)`,
+          brand: "Demo Brand",
+          calories: 150,
+          protein: 8.5,
+          carbs: 20.2,
+          fat: 5.1,
+          servingSize: "1 serving",
+          servingUnit: "serving"
+        }
+      ];
+
+      res.json(mockResults);
+    } catch (error: any) {
+      console.error("Nutrition search failed:", error);
+      res.status(500).json({ message: "Nutrition search failed", error: error.message });
+    }
+  });
+
+  app.post("/api/nutrition/barcode", async (req, res) => {
+    try {
+      const { barcode } = req.body;
+      
+      if (!barcode) {
+        return res.status(400).json({ message: "Barcode required" });
+      }
+
+      // For now, return mock data since we removed API keys from frontend
+      // In production, you would use server-side USDA/Nutritionix API calls here
+      const mockResult = {
+        name: `Product ${barcode}`,
+        brand: "Demo Brand",
+        calories: 200,
+        protein: 10.0,
+        carbs: 25.0,
+        fat: 8.0,
+        servingSize: "1 item",
+        barcode
+      };
+
+      res.json(mockResult);
+    } catch (error: any) {
+      console.error("Barcode lookup failed:", error);
+      res.status(500).json({ message: "Barcode lookup failed", error: error.message });
     }
   });
 
