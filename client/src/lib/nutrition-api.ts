@@ -1,10 +1,10 @@
 // USDA FoodData Central API integration
-const USDA_API_KEY = import.meta.env.VITE_USDA_API_KEY || process.env.USDA_API_KEY || "DEMO_KEY";
+const USDA_API_KEY = import.meta.env.VITE_USDA_API_KEY || "DEMO_KEY";
 const USDA_BASE_URL = "https://api.nal.usda.gov/fdc/v1";
 
 // Nutritionix API as backup
-const NUTRITIONIX_APP_ID = import.meta.env.VITE_NUTRITIONIX_APP_ID || process.env.NUTRITIONIX_APP_ID;
-const NUTRITIONIX_API_KEY = import.meta.env.VITE_NUTRITIONIX_API_KEY || process.env.NUTRITIONIX_API_KEY;
+const NUTRITIONIX_APP_ID = import.meta.env.VITE_NUTRITIONIX_APP_ID;
+const NUTRITIONIX_API_KEY = import.meta.env.VITE_NUTRITIONIX_API_KEY;
 const NUTRITIONIX_BASE_URL = "https://trackapi.nutritionix.com/v2";
 
 export interface NutritionData {

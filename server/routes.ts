@@ -5,8 +5,14 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
 import { insertUserSchema, insertFoodSchema, insertFoodEntrySchema, insertWaterEntrySchema, insertWeightEntrySchema, insertExerciseEntrySchema } from "@shared/schema";
+import OpenAI from "openai";
 
 const JWT_SECRET = process.env.SESSION_SECRET || "your-secret-key";
+
+// Initialize OpenAI
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+});
 
 // Middleware for authentication
 const authenticateToken = (req: any, res: any, next: any) => {
@@ -379,6 +385,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.send(csvRows.join('\n'));
     } catch (error) {
       res.status(500).json({ message: "Export failed", error: error.message });
+    }
+  });
+
+  // AI routes
+  app.post("/api/ai/analyze-food", async (req, res) => {
+    try {
+      const { base64Image } = req.body;
+      
+      if (!base64Image) {
+        return res.status(400).json({ message: "Base64 image required" });
+      }
+
+      if (!process.env.OPENAI_API_KEY) {
+        return res.status(500).json({ message: "OpenAI API key not configured" });
+      }
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o-mini", // Use a more accessible model
+        messages: [
+          {
+            role: "system",
+            content: `You are a nutrition expert AI. Analyze food images and provide detailed nutritional information. 
+            Respond with JSON in this exact format: {
+              "name": "Food name",
+              "confidence": 0.85,
+              "calories": 250,
+              "protein": 15.5,
+              "carbs": 30.2,
+              "fat": 8.1,
+              "servingSize": "1 cup",
+              "suggestions": ["Alternative food 1", "Alternative food 2"]
+            }. 
+            Confidence should be between 0 and 1. Provide realistic nutritional values per serving.`
+          },
+          {
+            role: "user",
+            content: [
+              {
+                type: "text",
+                text: "Analyze this food image and provide nutritional information in the specified JSON format."
+              },
+              {
+                type: "image_url",
+                image_url: {
+                  url: `data:image/jpeg;base64,${base64Image}`
+                }
+              }
+            ],
+          },
+        ],
+        response_format: { type: "json_object" },
+        max_tokens: 500,
+      });
+
+      const result = JSON.parse(response.choices[0].message.content || "{}");
+      
+      const analysis = {
+        name: result.name || "Unknown Food",
+        confidence: Math.max(0, Math.min(1, result.confidence || 0.5)),
+        calories: Math.max(0, result.calories || 0),
+        protein: Math.max(0, result.protein || 0),
+        carbs: Math.max(0, result.carbs || 0),
+        fat: Math.max(0, result.fat || 0),
+        servingSize: result.servingSize || "1 serving",
+        suggestions: Array.isArray(result.suggestions) ? result.suggestions : []
+      };
+
+      res.json(analysis);
+    } catch (error: any) {
+      console.error("Food analysis failed:", error);
+      res.status(500).json({ message: "Failed to analyze food image", error: error.message });
     }
   });
 
