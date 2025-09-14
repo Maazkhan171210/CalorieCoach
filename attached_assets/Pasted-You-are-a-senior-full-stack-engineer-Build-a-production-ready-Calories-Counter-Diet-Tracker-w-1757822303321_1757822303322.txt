@@ -1,0 +1,107 @@
+You are a senior full-stack engineer. Build a production-ready **Calories Counter & Diet Tracker** web app (similar to MyFitnessPal) with the following requirements. Do not leave any placeholder, demo, or “under construction” parts — everything must be functional and polished.
+
+⚠️ IMPORTANT: I cannot pay for any database or hosting service. Do not use paid cloud DBs. Use free solutions only:
+- Either browser localStorage for user data
+- OR a simple JSON file or SQLite database stored locally on the Replit server
+- If you want, add Firebase auth as optional (I will add keys myself), but the app must also work without it.
+
+---
+
+### 1. App Overview
+- Name: **NutriTrack Pro**
+- Purpose: Let users scan meals (camera or barcode), get calorie + macro breakdown, log them, and track progress toward goals.
+- Must be fully usable on desktop + mobile (responsive).
+- SEO-friendly structure (SSR or prerender, meta tags, clean URLs, sitemaps, schema markup).
+
+---
+
+### 2. Key Features
+1. **User Profiles**
+   - Register / login form.
+   - By default: store credentials and profile data in local JSON/SQLite (free, runs in Replit).
+   - Optional: Firebase integration (if I provide API keys).
+   - Profile includes: age, gender, height, weight, activity level, goals.
+
+2. **Dashboard (Home)**
+   - Show today’s calories consumed, remaining calories, and macro breakdown.
+   - Circular progress rings for macros.
+   - Show recent meals + quick add.
+   - Weekly chart (7-day progress).
+
+3. **Food Scan**
+   - **Scan a Meal**: camera → capture → backend `/api/scan`.
+   - **Scan a Barcode**: detect barcode → nutrition DB lookup.
+   - Recognition must return item, calories, macros, serving size. User can adjust before saving.
+   - If fails, allow manual search.
+
+4. **Manual Search / Add**
+   - Search bar using nutrition API (Nutritionix/Edamam/USDA — free tier only).
+   - Add custom food manually.
+
+5. **Diary / History**
+   - Daily log of meals with timestamps.
+   - Edit / delete entries.
+   - Daily calorie + macro totals.
+
+6. **Goals & Tracking**
+   - User sets weight goal.
+   - Show calorie target vs actual.
+   - Graph weight change over time.
+   - Motivational messages.
+
+7. **Export & Sharing**
+   - Export diary as CSV (free).
+   - PDF optional (use Puppeteer/html-pdf-node, all free).
+
+8. **Notifications**
+   - Local browser reminders (water, meals).
+
+---
+
+### 3. Tech Stack
+- Frontend: React + TailwindCSS + TypeScript.
+- Backend: Node.js + Express.
+- Storage: JSON file or SQLite (free, no paid DB). Support browser localStorage for quick saving.
+- Auth: Local auth with JSON/SQLite. Firebase optional if I add later.
+- Camera: getUserMedia + jsQR/QuaggaJS for barcode.
+- Nutrition API: free tier (Nutritionix, Edamam, USDA).
+- Charts: Recharts.
+
+---
+
+### 4. SEO & Viral Growth
+- Pre-render important pages (Vite SSR).
+- SEO metadata: title, description, Open Graph tags.
+- Schema.org JSON-LD for nutrition info.
+- Clean URLs (`/food/apple`, `/profile/user`).
+- Sitemap + robots.txt.
+- Fast, mobile-first, Lighthouse >90.
+
+---
+
+### 5. API Endpoints
+- `POST /api/auth/register` → store in JSON/SQLite
+- `POST /api/auth/login`
+- `POST /api/scan` → image/barcode → return nutrition
+- `GET /api/search-food?q=...`
+- `POST /api/log`
+- `GET /api/diary?date=YYYY-MM-DD`
+- `POST /api/profile`
+- `GET /api/totals?date=...`
+
+---
+
+### 6. Acceptance Criteria
+- Fully working, no placeholders.
+- Runs 100% free (no paid DB).
+- Works with local JSON/SQLite, but flexible to add Firebase later.
+- Daily totals update instantly.
+- SEO tags included.
+- Runs on Replit with `npm install` + `npm run dev`.
+
+---
+
+### 7. Deliverables
+- Full code (frontend + backend) in one repo.
+- No paid service dependency.
+- README with setup, env vars, and Firebase optional instructions.
